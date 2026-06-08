@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ada sesuatu buat kamu 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --rose: #f43f5e;
+    --blush: #fda4af;
+    --cream: #fff1f2;
+    --gold: #f59e0b;
+    --deep: #881337;
+    --soft: #fce7f3;
+  }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #fff1f2 0%, #fce7f3 40%, #ffe4e6 100%);
+    font-family: 'Quicksand', sans-serif;
+    overflow-x: hidden;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E🌸%3C/text%3E%3C/svg%3E") 12 12, auto;
+  }
+
+  /* Floating petals background */
+  .petals-container {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .petal {
+    position: absolute;
+    top: -60px;
+    font-size: 1.4rem;
+    animation: fall linear infinite;
+    opacity: 0.6;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-60px) rotate(0deg); opacity: 0.7; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* PAGES */
+  .page {
+    min-height: 100vh;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.5rem;
+    position: relative;
+    z-index: 1;
+    text-align: center;
+  }
+  .page.active { display: flex; }
+
+  /* CARD */
+  .card {
+    background: rgba(255,255,255,0.72);
+    backdrop-filter: blur(18px);
+    border-radius: 2.5rem;
+    padding: 3rem 2.5rem;
+    max-width: 420px;
+    width: 100%;
+    box-shadow:
+      0 8px 32px rgba(244,63,94,0.15),
+      0 2px 8px rgba(244,63,94,0.08),
+      inset 0 1px 0 rgba(255,255,255,0.8);
+    border: 1.5px solid rgba(253,164,175,0.4);
+    animation: floatCard 6s ease-in-out infinite;
+  }
+  @keyframes floatCard {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+
+  /* STICKERS */
+  .stickers-top {
+    display: flex;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .sticker {
+    font-size: 2.8rem;
+    display: inline-block;
+    animation: wiggle 2s ease-in-out infinite;
+    filter: drop-shadow(0 4px 8px rgba(244,63,94,0.2));
+    cursor: default;
+  }
+  .sticker:nth-child(2) { animation-delay: 0.3s; }
+  .sticker:nth-child(3) { animation-delay: 0.6s; }
+  .sticker:nth-child(4) { animation-delay: 0.9s; }
+  .sticker:nth-child(5) { animation-delay: 1.2s; }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(-8deg) scale(1); }
+    50% { transform: rotate(8deg) scale(1.15); }
+  }
+
+  /* QUESTION TEXT */
+  .question {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--deep);
+    line-height: 1.3;
+    margin-bottom: 0.5rem;
+    font-style: italic;
+  }
+  .sub-text {
+    font-size: 0.9rem;
+    color: #be123c;
+    margin-bottom: 2rem;
+    opacity: 0.8;
+  }
+
+  /* BUTTONS */
+  .buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    min-height: 60px;
+  }
+
+  .btn {
+    padding: 0.75rem 2rem;
+    border-radius: 50px;
+    border: none;
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 600;
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    user-select: none;
+  }
+
+  .btn-yes {
+    background: linear-gradient(135deg, var(--rose), var(--deep));
+    color: white;
+    box-shadow: 0 4px 20px rgba(244,63,94,0.4);
+  }
+  .btn-yes:hover {
+    transform: scale(1.08);
+    box-shadow: 0 6px 28px rgba(244,63,94,0.55);
+  }
+  .btn-yes:active { transform: scale(0.96); }
+
+  .btn-no {
+    background: white;
+    color: var(--rose);
+    border: 2px solid var(--blush);
+    box-shadow: 0 2px 10px rgba(253,164,175,0.2);
+    position: absolute; /* will be moved by JS */
+    white-space: nowrap;
+    transition: none; /* JS handles movement */
+  }
+  .btn-no.initial { position: relative; transition: transform 0.15s; }
+  .btn-no.initial:hover { transform: scale(1.04); }
+
+  /* SURPRISE PAGE */
+  .surprise-card {
+    background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,228,230,0.85));
+    border: 2px solid rgba(253,164,175,0.5);
+  }
+  .horray-stickers {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+    animation: bounce 1s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: scale(1) rotate(-3deg); }
+    50% { transform: scale(1.2) rotate(3deg); }
+  }
+  .surprise-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem;
+    color: var(--deep);
+    font-style: italic;
+    line-height: 1.4;
+    margin-bottom: 0.5rem;
+  }
+  .date-label {
+    font-size: 0.8rem;
+    color: #be123c;
+    opacity: 0.7;
+    margin-top: 1.5rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+  .date-display {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--rose);
+    font-weight: 700;
+    margin-top: 0.3rem;
+  }
+  .divider {
+    width: 60px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--blush), transparent);
+    margin: 1.2rem auto;
+  }
+  .sweet-note {
+    font-size: 0.92rem;
+    color: #9f1239;
+    opacity: 0.85;
+    line-height: 1.6;
+  }
+
+  /* Confetti */
+  .confetti-piece {
+    position: fixed;
+    width: 10px; height: 10px;
+    top: -20px;
+    border-radius: 2px;
+    animation: confettiFall 3s ease-in forwards;
+    z-index: 999;
+    pointer-events: none;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Heart pulse decoration */
+  .heart-deco {
+    position: absolute;
+    font-size: 1.2rem;
+    opacity: 0.25;
+    animation: pulse 3s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.2; }
+    50% { transform: scale(1.3); opacity: 0.4; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating petals -->
+<div class="petals-container" id="petals"></div>
+
+<!-- PAGE 1: PROPOSAL -->
+<div class="page active" id="page1">
+  <div class="card" style="position:relative; overflow:visible;">
+    <!-- heart decos -->
+    <span class="heart-deco" style="top:-20px;left:10px;">💗</span>
+    <span class="heart-deco" style="top:-10px;right:5px;animation-delay:1s;">💕</span>
+    <span class="heart-deco" style="bottom:-15px;left:20px;animation-delay:2s;">💖</span>
+
+    <div class="stickers-top">
+      <span class="sticker">🐻</span>
+      <span class="sticker">🌸</span>
+      <span class="sticker">💌</span>
+      <span class="sticker">🍓</span>
+      <span class="sticker">🌷</span>
+    </div>
+
+    <div class="question">Mau ga jadi pacarku? 🥺</div>
+    <div class="sub-text">tanya dengan sepenuh hati nih...</div>
+
+    <div class="buttons" id="buttonsContainer">
+      <button class="btn btn-yes" onclick="goToSurprise()">💝 Mau</button>
+      <button class="btn btn-no initial" id="noBtn" onmouseenter="runAway()" ontouchstart="runAway()">😒 Ngga mau</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 2: SURPRISE -->
+<div class="page" id="page2">
+  <div class="card surprise-card" style="position:relative;overflow:visible;">
+    <span class="heart-deco" style="top:-20px;left:15px;">🌟</span>
+    <span class="heart-deco" style="top:-15px;right:10px;animation-delay:0.8s;">✨</span>
+
+    <div class="horray-stickers">🎉🥳💕</div>
+
+    <div class="surprise-title">Horeyyy!!! <br>Kita pacaran hari ini kan? 🥰</div>
+
+    <div class="divider"></div>
+
+    <div class="date-label">📅 Tanggal Jadian Kita</div>
+    <div class="date-display" id="todayDate"></div>
+
+    <div class="divider"></div>
+
+    <div class="sweet-note">
+      Makasih udah bilang mau ya 🥰
+      </br>
+      Baik banget kamu ihh, jadi sayang 🥺</br>
+      <span style="font-size:1.4rem;">🐻🌸💝</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===== PETALS =====
+  const emojis = ['🌸','🌺','💮','🌼','💐','🌷','🍀','✿'];
+  const petalsContainer = document.getElementById('petals');
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.fontSize = (0.9 + Math.random() * 1.2) + 'rem';
+    p.style.animationDuration = (6 + Math.random() * 8) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    petalsContainer.appendChild(p);
+  }
+
+  // ===== NO BUTTON RUN AWAY =====
+  let escapeCount = 0;
+  const noBtn = document.getElementById('noBtn');
+  const container = document.getElementById('buttonsContainer');
+
+  function runAway() {
+    escapeCount++;
+
+    // Make it absolute-positioned inside container if not yet
+    if (noBtn.classList.contains('initial')) {
+      const rect = noBtn.getBoundingClientRect();
+      const containerRect = container.getBoundingClientRect();
+      noBtn.classList.remove('initial');
+      noBtn.style.position = 'fixed';
+      noBtn.style.left = rect.left + 'px';
+      noBtn.style.top = rect.top + 'px';
+    }
+
+    const btnW = noBtn.offsetWidth;
+    const btnH = noBtn.offsetHeight;
+    const margin = 20;
+
+    const maxX = window.innerWidth - btnW - margin;
+    const maxY = window.innerHeight - btnH - margin;
+
+    // Try random positions, prefer ones far from cursor
+    let newX, newY;
+    let tries = 0;
+    do {
+      newX = margin + Math.random() * maxX;
+      newY = margin + Math.random() * maxY;
+      tries++;
+    } while (tries < 10);
+
+    noBtn.style.left = newX + 'px';
+    noBtn.style.top = newY + 'px';
+
+    // Shrink button after many escapes
+    if (escapeCount > 5) {
+      const scale = Math.max(0.5, 1 - (escapeCount - 5) * 0.05);
+      noBtn.style.transform = `scale(${scale})`;
+      noBtn.style.opacity = Math.max(0.3, 1 - (escapeCount - 5) * 0.07);
+    }
+  }
+
+  // ===== SURPRISE PAGE =====
+  function goToSurprise() {
+    document.getElementById('page1').classList.remove('active');
+    document.getElementById('page2').classList.add('active');
+
+    // Set today's date in Indonesian
+    const now = new Date();
+    const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+    const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    document.getElementById('todayDate').textContent =
+      `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+
+    // Fire confetti
+    fireConfetti();
+  }
+
+  function fireConfetti() {
+    const colors = ['#f43f5e','#fda4af','#f59e0b','#a78bfa','#34d399','#60a5fa','#fb923c'];
+    for (let i = 0; i < 80; i++) {
+      setTimeout(() => {
+        const c = document.createElement('div');
+        c.className = 'confetti-piece';
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.background = colors[Math.floor(Math.random() * colors.length)];
+        c.style.width = (6 + Math.random() * 10) + 'px';
+        c.style.height = (6 + Math.random() * 10) + 'px';
+        c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        c.style.animationDuration = (2 + Math.random() * 2) + 's';
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 4000);
+      }, i * 40);
+    }
+  }
+</script>
+</body>
+</html>
